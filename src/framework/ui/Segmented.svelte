@@ -1,17 +1,19 @@
 <script lang="ts" generics="T extends string">
   interface Props {
     legend: string;
+    /** Keep the legend for screen readers only. */
+    hideLegend?: boolean;
     options: readonly { value: T; label: string }[];
     value: T;
     onchange?: (value: T) => void;
   }
 
-  let { legend, options, value = $bindable(), onchange }: Props = $props();
+  let { legend, hideLegend, options, value = $bindable(), onchange }: Props = $props();
   const name = $props.id();
 </script>
 
 <fieldset>
-  <legend>{legend}</legend>
+  <legend class:visually-hidden={hideLegend}>{legend}</legend>
   <div class="track">
     {#each options as option (option.value)}
       <label>

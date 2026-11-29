@@ -16,6 +16,28 @@
   --shadow: light-dark(rgb(24 24 28 / 16%), rgb(0 0 0 / 47%));
   --overlay: light-dark(rgb(24 24 28 / 47%), rgb(8 8 9 / 71%));
   --grip: color-mix(in srgb, var(--text-muted) 70%, var(--surface));
+  --grip-light: light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 10%));
+
+  /* The cartridge's plastic */
+  --cartridge: light-dark(#e0e0e3, #252528);
+  --cartridge-hover: light-dark(#d6d6da, #313135);
+  --cartridge-edge: light-dark(#c6c6cc, #3d3d43);
+  --label-paper: light-dark(#fffdf8, #d6d3ca);
+
+  /* The shelf board: its top face, front lip and the shade under it */
+  --shelf-top: light-dark(#dcdce0, #2e2e32);
+  --shelf-lip: light-dark(#c2c2c8, #212124);
+  --shelf-shade: light-dark(#e6e6e9, #0c0c0d);
+
+  /* Physical keys: face, the side seen below it, and the slot they sit in */
+  --key-face: light-dark(#ffffff, #2e2e32);
+  --key-side: light-dark(#b9b9c0, #050506);
+  --key-edge: light-dark(#cfcfd5, #44444a);
+  --slot: light-dark(#e2e2e5, #0e0e0f);
+
+  /* Speckled plastic, and the fibres in label paper. Generated noise, no image files. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='3 0 0 0 -1 3 0 0 0 -1 3 0 0 0 -1 0 0 0 0 .09'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='3 0 0 0 -1 3 0 0 0 -1 3 0 0 0 -1 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)'/%3E%3C/svg%3E");
 
   /* Text: each reaches 4.5:1 on its backgrounds (see tokens.test.ts) */
   --text: light-dark(#171717, #ededed);

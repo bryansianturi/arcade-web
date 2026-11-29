@@ -33,8 +33,22 @@ export const DEFAULT_KEYS: Readonly<Bindings> = {
 /** Keys that trigger an action without being remappable. */
 const FIXED_KEYS: Record<string, Action> = { NumpadEnter: 'action' };
 
-/** The browser and keyboard navigation need these; they can't be bound. */
-const RESERVED = new Set(['Tab', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight']);
+/**
+ * These can't be bound: the browser and keyboard navigation need some, and modifiers
+ * never trigger actions (a modified press is a shortcut).
+ */
+const RESERVED = new Set([
+  'Tab',
+  'F5',
+  'F11',
+  'F12',
+  'MetaLeft',
+  'MetaRight',
+  'ControlLeft',
+  'ControlRight',
+  'AltLeft',
+  'AltRight',
+]);
 
 const NAMES: Record<string, string> = {
   ArrowUp: '↑',

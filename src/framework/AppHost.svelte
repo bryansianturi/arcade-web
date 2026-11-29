@@ -8,7 +8,8 @@
   import type { ActionEvent } from './input';
   import type { AppEntry } from './registry';
   import { goHome } from './router.svelte';
-  import { input, store } from './services.svelte';
+  import NotReady from './NotReady.svelte';
+  import { input, recordPlay, store } from './services.svelte';
   import Button from './ui/Button.svelte';
   import Dialog from './ui/Dialog.svelte';
 
@@ -113,8 +114,9 @@
       handle,
       textMode: () => !paused && !!entry.manifest.textInput,
     });
-    entry.load().then((component) => {
+    entry.load?.().then((component) => {
       App = component;
+      recordPlay(entry.manifest.id);
       if (document.hidden) autoPause();
     }, fail);
     return () => {
@@ -137,12 +139,14 @@
 <header>
   <Button variant="ghost" onclick={goHome}>Back</Button>
   <h1>{entry.manifest.name}</h1>
-  {#if entry.manifest.category === 'game'}
+  {#if entry.manifest.category === 'game' && !entry.manifest.unfinished}
     <Button onclick={pause} disabled={!running()}>Pause</Button>
   {/if}
 </header>
 
-{#if crash === undefined}
+{#if entry.manifest.unfinished}
+  <NotReady {entry} />
+{:else if crash === undefined}
   {#if App}
     <div {@attach freeSpaceKey}>
       <svelte:boundary onerror={fail}>

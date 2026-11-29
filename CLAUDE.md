@@ -38,7 +38,7 @@ src/
     logic.ts         aturan murni: tanpa DOM, tanpa Svelte
     logic.test.ts    port dari tests/test_<id>.py
     App.svelte       UI dan input
-    Cover.svelte     seni sampul kartrid
+    Cover.svelte     seni sampul kartrid (wajib)
   apps/_template/    contoh untuk disalin (tidak tampil di launcher)
   framework/         storage, skor, achievement, statistik, input, dialog, token, registry
   screens/           launcher, settings, high scores, achievements, stats
@@ -65,8 +65,14 @@ e2e/                 smoke test Playwright
 menemukan app dengan `import.meta.glob` atas `src/apps/*/manifest.ts`; `App.svelte` dimuat saat
 dibuka. Folder berawalan `_` tidak tampil di launcher tetapi bisa dibuka lewat URL
 (`#/app/template`). Satu tes memvalidasi semua manifest: `id` cocok dengan folder (tanpa `_`) dan
-unik, field lengkap, game punya 2–4 achievement (template dikecualikan). Tes bahwa semua
-achievement bisa terbuka ditambahkan bersama layanan achievement.
+unik, field lengkap, punya `Cover.svelte`, game punya 2–4 achievement (template dikecualikan). Tes
+bahwa semua achievement bisa terbuka ditambahkan bersama layanan achievement.
+
+App yang sudah tampil di rak tetapi belum diport memakai `unfinished: true` di manifest dan belum
+punya `App.svelte`; hapus tanda itu saat app-nya selesai.
+
+Sampul dibuat dengan `CoverLabel` (viewBox 200×120, momen di atas y = 100, dua garis cetak di
+bawah, 3–4 warna).
 
 ### Kontrak app (`src/framework/app.ts`)
 
@@ -129,6 +135,16 @@ label cetak, dan buku manual game. Tampilan lama hanya acuan fitur, bukan acuan 
   hiasan. Gerak yang bagian dari permainan tetap boleh.
 - **Hindari:** komponen UI kit tanpa diubah, gradien dan glow di UI, efek kaca, grid bento, ikon
   di setiap judul, emoji.
+
+Bahan yang sudah disetujui, sejauh ini di launcher:
+
+- Tiap baris kartrid berdiri di papan rak.
+- Plastik berbintik (`--grain`); label berupa stiker bertepi kertas, berserat halus (`--fibre`),
+  sedikit miring. Tekstur harus tetap halus.
+- Kontrol adalah tombol fisik: sisi tebal di bawah muka tombol, turun saat ditekan; pilihan yang
+  aktif tetap tertekan dengan lampu amber.
+- Logo "Arcade" digambar dari bentuk kartrid (`screens/Wordmark.svelte`), tanpa subjudul.
+- Kartrid tidak memuat teks pengisi; kartu kecil hanya nama, atau waktu terakhir dimainkan.
 
 Sampul dikerjakan sebagai percobaan dulu (Chess, Snake, Sudoku, Calculator, World Clock, Star
 Siege) beserta launcher. Minta penilaian saya sebelum menggambar sisanya.

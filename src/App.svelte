@@ -5,17 +5,15 @@
   import { router } from './framework/router.svelte';
   import { storageNotice } from './framework/services.svelte';
   import Button from './framework/ui/Button.svelte';
+  import Controls from './screens/Controls.svelte';
   import Home from './screens/Home.svelte';
   import Settings from './screens/Settings.svelte';
 
   const route = $derived(router.route);
   const entry = $derived(route.name === 'app' ? registry.find(route.id) : undefined);
+  const names = { settings: 'Settings', controls: 'Controls' } as Record<string, string>;
   const title = $derived(
-    entry
-      ? `${entry.manifest.name} - Arcade`
-      : route.name === 'settings'
-        ? 'Settings - Arcade'
-        : 'Arcade',
+    [entry?.manifest.name ?? names[route.name], 'Arcade'].filter(Boolean).join(' - '),
   );
 
   const notices = {
@@ -47,6 +45,8 @@
     <Home />
   {:else if route.name === 'settings'}
     <Settings />
+  {:else if route.name === 'controls'}
+    <Controls />
   {:else if entry}
     {#key entry}
       <AppHost {entry} />

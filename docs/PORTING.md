@@ -31,7 +31,7 @@ Sumber: `/Users/bryansianturi/code/arcade-app`, branch `redesign`, **commit `f4e
 | Isolasi crash | `<svelte:boundary>` untuk render, plus `try/catch` di loop game dan handler | Port |
 | Tema gelap/terang | CSS custom properties; pilihan awal dari `prefers-color-scheme` | Port |
 | Animasi transisi (bisa dimatikan) | CSS; hormati `prefers-reduced-motion` | Port |
-| Kontrol bersama yang bisa di-remap | Peta aksi di atas `KeyboardEvent.code` | Selesai di framework; layar Controls menyusul |
+| Kontrol bersama yang bisa di-remap | Peta aksi di atas `KeyboardEvent.code` | Selesai, dengan layar Controls |
 | Gamepad | Gamepad API (polling per frame) | Selesai |
 | Reset high scores | Tombol dengan konfirmasi | Port |
 | Mode developer, overlay, F5 hot reload | Vite HMR dan devtools browser | Dibuang |
@@ -172,9 +172,12 @@ dan README; hanya calculator, chess, dan snake yang dibaca penuh. Kolom baris = 
 4. Sisa app: M, lalu S, lalu B.
 5. Layar sisanya, smoke test semua app, publikasi Pages.
 
-Status 2026-11-29: tahap 1 selesai; tahap 2 selesai untuk framework inti dan `_template`.
-Belum: launcher kartrid dan sampul (layar utama masih daftar sederhana), skor, achievement,
-statistik, daily, replay, favorit, toast, dan layar Controls.
+Status 2026-11-30: tahap 1 dan 2 selesai. Tahap 3 selesai: launcher kartrid, 6 sampul percobaan
+(menunggu penilaian), favorit, "Recently played", Settings, dan Controls. Enam app percobaan masih
+`unfinished`. Ringkasan "N games and N tools" di header sengaja dibuang.
+Belum: sampul 35 app lain, skor dan badge-nya di kartrid, achievement, statistik (waktu main),
+daily, replay, toast, layar High Scores/Achievements/Stats, reset high scores, dan animasi sampul
+membesar (View Transitions).
 
 ## 7. Keputusan lanjutan (diterima 2026-11-29)
 

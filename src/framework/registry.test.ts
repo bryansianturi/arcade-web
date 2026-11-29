@@ -14,14 +14,20 @@ const tool = (id: string, name = id) => ({
 });
 const component = () => Promise.resolve({});
 
-function build(folders: Record<string, unknown>, without: string[] = []) {
+function files(folders: string[], name: string, value: unknown) {
+  return Object.fromEntries(folders.map((f) => [`../apps/${f}/${name}`, value]));
+}
+
+function build(
+  folders: Record<string, unknown>,
+  { withoutApp = [] as string[], withoutCover = [] as string[] } = {},
+) {
+  const names = Object.keys(folders);
+  const except = (skip: string[]) => names.filter((f) => !skip.includes(f));
   return buildRegistry(
-    Object.fromEntries(Object.entries(folders).map(([f, m]) => [`../apps/${f}/manifest.ts`, m])),
-    Object.fromEntries(
-      Object.keys(folders)
-        .filter((f) => !without.includes(f))
-        .map((f) => [`../apps/${f}/App.svelte`, component]),
-    ),
+    Object.fromEntries(names.map((f) => [`../apps/${f}/manifest.ts`, folders[f]])),
+    files(except(withoutApp), 'App.svelte', component) as Record<string, typeof component>,
+    files(except(withoutCover), 'Cover.svelte', 'art'),
   );
 }
 
@@ -38,12 +44,21 @@ test('apps are sorted by name, and underscore folders are not listed', () => {
 });
 
 test('bad apps are reported, not thrown, and the rest still load', () => {
-  const found = build({ good: tool('good'), invalid: { id: 'Bad Id' }, empty: tool('empty') }, [
-    'empty',
-  ]);
+  const found = build(
+    { good: tool('good'), invalid: { id: 'Bad Id' }, empty: tool('empty'), bare: tool('bare') },
+    { withoutApp: ['empty'], withoutCover: ['bare'] },
+  );
   expect(found.listed.map((e) => e.manifest.id)).toEqual(['good']);
   expect(found.problems.join('\n')).toContain('invalid');
   expect(found.problems.join('\n')).toContain('empty: no App.svelte');
+  expect(found.problems.join('\n')).toContain('bare: no Cover.svelte');
+});
+
+test('an unfinished app needs only its manifest and cover', () => {
+  const found = build({ soon: { ...tool('soon'), unfinished: true } }, { withoutApp: ['soon'] });
+  expect(found.problems).toEqual([]);
+  expect(found.find('soon')?.load).toBeUndefined();
+  expect(found.find('soon')?.cover).toBe('art');
 });
 
 test('duplicate ids are rejected', () => {
@@ -56,9 +71,10 @@ test('loading goes through the lazy importer', async () => {
   const found = buildRegistry(
     { '../apps/x/manifest.ts': tool('x') },
     { '../apps/x/App.svelte': () => Promise.resolve(((loads += 1), 'component')) },
+    { '../apps/x/Cover.svelte': 'art' },
   );
   expect(loads).toBe(0);
-  expect(await found.find('x')!.load()).toBe('component');
+  expect(await found.find('x')!.load!()).toBe('component');
 });
 
 describe('manifest validation', () => {
@@ -80,6 +96,7 @@ describe('manifest validation', () => {
     [{ id: 'other' }, 'does not match the folder'],
     [{ name: '' }, "'name' must be a non-empty string"],
     [{ category: 'toy' }, "'category' must be"],
+    [{ unfinished: 'yes' }, "'unfinished' must be true or false"],
     [{ accent: 'green' }, "'accent' must be a hex color"],
     [{ scores: { order: 'up', format: 'time' } }, "'scores.order' must be"],
     [{ scores: { order: 'lower', format: 'seconds' } }, "'scores.format' must be"],
@@ -102,6 +119,7 @@ test('every bundled app is valid and loads', async () => {
   const template = registry.find('template');
   expect(template?.hidden).toBe(true);
   for (const entry of [...registry.listed, template!]) {
-    expect(await entry.load()).toBeTypeOf('function');
+    expect(entry.cover).toBeTypeOf('function');
+    if (!entry.manifest.unfinished) expect(await entry.load!()).toBeTypeOf('function');
   }
 });

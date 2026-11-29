@@ -1,5 +1,5 @@
 /** Hash routing: works on GitHub Pages without server rules, and Back just works. */
-import { parseRoute } from './routes';
+import { parseRoute, type Route } from './routes';
 
 // Optional so that tests can import this outside a browser.
 let route = $state(parseRoute(globalThis.location?.hash ?? ''));
@@ -22,9 +22,12 @@ export function startRouter(): void {
   });
 }
 
-/** Go back if the launcher is the previous page; otherwise replace, never leaving the site. */
-export function goHome(): void {
+/** Go back if `parent` is the previous page; otherwise replace, never leaving the site. */
+function goUp(parent: Route['name'], href: string): void {
   const from = (history.state as { from?: string | null } | null)?.from;
-  if (typeof from === 'string' && parseRoute(from).name === 'home') history.back();
-  else location.replace('#/');
+  if (typeof from === 'string' && parseRoute(from).name === parent) history.back();
+  else location.replace(href);
 }
+
+export const goHome = () => goUp('home', '#/');
+export const goSettings = () => goUp('settings', '#/settings');

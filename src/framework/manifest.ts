@@ -23,6 +23,8 @@ export interface Manifest {
   category: 'game' | 'tool';
   /** Only for the cartridge cover and the play area. */
   accent: `#${string}`;
+  /** Listed on the shelf but not rebuilt for the web yet; has no App.svelte. */
+  unfinished?: boolean;
   /** Takes typed text: printable keys then produce no actions. */
   textInput?: boolean;
   scores?: ScoreRules;
@@ -53,6 +55,9 @@ export function validateManifest(value: unknown, folder: string): string[] {
   text(value, 'description');
   if (value.category !== 'game' && value.category !== 'tool') {
     problems.push(`'category' must be "game" or "tool"`);
+  }
+  if (value.unfinished !== undefined && typeof value.unfinished !== 'boolean') {
+    problems.push("'unfinished' must be true or false");
   }
   const accent = text(value, 'accent');
   if (accent && !/^#[0-9a-f]{6}$/i.test(accent)) problems.push("'accent' must be a hex color");

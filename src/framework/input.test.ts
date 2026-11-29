@@ -81,6 +81,9 @@ test('rebinding moves keys between actions', () => {
   expect(map.keys('left')).toEqual(['KeyJ']);
   expect(() => map.bind('up', 0, 'F12')).toThrow('reserved');
   expect(() => map.bind('up', 0, 'Tab')).toThrow('reserved');
+  // Modifiers could never trigger anything: modified presses are shortcuts.
+  expect(() => map.bind('up', 0, 'ControlLeft')).toThrow('reserved');
+  expect(() => map.bind('up', 0, 'AltRight')).toThrow('reserved');
   expect(() => map.clear('pause', 0)).toThrow('Pause needs');
   expect(() => map.bind('up', 0, 'Escape')).toThrow('Pause needs');
   expect(map.keys('pause')).toEqual(['Escape']);

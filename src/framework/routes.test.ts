@@ -5,6 +5,7 @@ test.each([
   ['', { name: 'home' }],
   ['#/', { name: 'home' }],
   ['#/settings', { name: 'settings' }],
+  ['#/controls', { name: 'controls' }],
   ['#/app/snake', { name: 'app', id: 'snake' }],
   ['#/app/2048', { name: 'app', id: '2048' }],
   ['#/app/', { name: 'not-found' }],

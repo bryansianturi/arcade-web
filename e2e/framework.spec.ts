@@ -1,18 +1,6 @@
 // The framework in a real browser, exercised through the template app.
-import { expect, test as base, type Page } from '@playwright/test';
-
-/** Fails any test that leaves an unexpected error behind. */
-const test = base.extend<{ errors: string[] }>({
-  errors: [
-    async ({ page }, use) => {
-      const errors: string[] = [];
-      page.on('pageerror', (error) => errors.push(error.message));
-      await use(errors);
-      expect(errors).toEqual([]);
-    },
-    { auto: true },
-  ],
-});
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const paused = (page: Page) => page.getByRole('dialog', { name: 'Paused' });
 const crashed = (page: Page) => page.getByRole('dialog', { name: 'Something went wrong' });
