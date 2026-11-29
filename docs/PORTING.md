@@ -31,8 +31,8 @@ Sumber: `/Users/bryansianturi/code/arcade-app`, branch `redesign`, **commit `f4e
 | Isolasi crash | `<svelte:boundary>` untuk render, plus `try/catch` di loop game dan handler | Port |
 | Tema gelap/terang | CSS custom properties; pilihan awal dari `prefers-color-scheme` | Port |
 | Animasi transisi (bisa dimatikan) | CSS; hormati `prefers-reduced-motion` | Port |
-| Kontrol bersama yang bisa di-remap | Peta aksi di atas `KeyboardEvent.code`; remap menyusul | Peta aksi: port. Remap: tahap akhir |
-| Gamepad | Gamepad API (polling per frame) | Tahap akhir |
+| Kontrol bersama yang bisa di-remap | Peta aksi di atas `KeyboardEvent.code` | Selesai di framework; layar Controls menyusul |
+| Gamepad | Gamepad API (polling per frame) | Selesai |
 | Reset high scores | Tombol dengan konfirmasi | Port |
 | Mode developer, overlay, F5 hot reload | Vite HMR dan devtools browser | Dibuang |
 | Ukuran jendela, F11 | Milik browser; versi web lama juga menyembunyikannya | Dibuang |
@@ -45,7 +45,7 @@ Sumber: `/Users/bryansianturi/code/arcade-app`, branch `redesign`, **commit `f4e
 
 | Lama | Baru | Catatan |
 |---|---|---|
-| `base_app.py` | Tipe `AppContext` + props komponen | `submitScore`, `bestScore`, `data`, `unlock`, `daily`, `input`, `pause`, `exit`; `format_score` ikut. `on_enter`/`on_exit` → `onMount`/`onDestroy`; Restart = pasang ulang komponen |
+| `base_app.py` | Tipe `AppContext` lewat `useApp()` | `submitScore`, `bestScore`, `data`, `unlock`, `daily`, `input`, `pause`, `exit`; `format_score` ikut. `on_enter`/`on_exit` → `onMount`/`onDestroy`; Restart = pasang ulang komponen |
 | `manifest.py` | Tipe `Manifest` + tes manifest | `min_framework`, `version`, `author` tidak diperlukan (semua app satu build) |
 | `registry.py` | `registry.ts` dengan `import.meta.glob` | Hot reload digantikan HMR |
 | `app_host.py` | `AppHost.svelte` | Jeda, restart, statistik, crash |
@@ -172,6 +172,10 @@ dan README; hanya calculator, chess, dan snake yang dibaca penuh. Kolom baris = 
 4. Sisa app: M, lalu S, lalu B.
 5. Layar sisanya, smoke test semua app, publikasi Pages.
 
+Status 2026-11-29: tahap 1 selesai; tahap 2 selesai untuk framework inti dan `_template`.
+Belum: launcher kartrid dan sampul (layar utama masih daftar sederhana), skor, achievement,
+statistik, daily, replay, favorit, toast, dan layar Controls.
+
 ## 7. Keputusan lanjutan (diterima 2026-11-29)
 
 1. **Acuan:** commit `f4e3cff`.
@@ -179,7 +183,8 @@ dan README; hanya calculator, chess, dan snake yang dibaca penuh. Kolom baris = 
    typing_test, memory_match, sliding_tiles, switchboard, tictactoe, solitaire): HTML/SVG, demi
    aksesibilitas, fokus keyboard, dan tata letak HP. 17 game lainnya Canvas.
 3. **Grafik di alat:** Canvas atau SVG, hanya di area grafisnya.
-4. **Remap tombol dan gamepad:** tahap akhir; sejak awal input lewat satu peta aksi.
+4. **Remap tombol dan gamepad:** semula tahap akhir; dikerjakan di tahap 2 atas permintaan. Layar
+   untuk mengubah tombol belum ada.
 5. **Dibuang:** mode developer, ukuran jendela/F11, screenshot, log.
 6. **Dependensi:** `decimal.js` untuk calculator dan unit_converter.
 7. **Kontras:** token lama untuk isian dan garis; varian khusus teks (nilai di CLAUDE.md).

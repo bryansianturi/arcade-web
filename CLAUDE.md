@@ -62,10 +62,24 @@ e2e/                 smoke test Playwright
 ### Registry
 
 **Menambah app tidak boleh menyentuh launcher** atau file lain di luar folder app. Registry
-menemukan app dengan `import.meta.glob` atas `src/apps/*/manifest.ts` (folder berawalan `_`
-dilewati); `App.svelte` dimuat saat dibuka. Satu tes memvalidasi semua manifest: `id` cocok
-dengan folder dan unik, field lengkap, game punya 2–4 achievement dan semuanya benar-benar
-bisa terbuka.
+menemukan app dengan `import.meta.glob` atas `src/apps/*/manifest.ts`; `App.svelte` dimuat saat
+dibuka. Folder berawalan `_` tidak tampil di launcher tetapi bisa dibuka lewat URL
+(`#/app/template`). Satu tes memvalidasi semua manifest: `id` cocok dengan folder (tanpa `_`) dan
+unik, field lengkap, game punya 2–4 achievement (template dikecualikan). Tes bahwa semua
+achievement bisa terbuka ditambahkan bersama layanan achievement.
+
+### Kontrak app (`src/framework/app.ts`)
+
+Mulai dari salinan `src/apps/_template/`.
+
+- `const app = useApp()` saat komponen dibuat: `paused`, `pause`, `exit`, `onAction`, `onRestart`,
+  `held`, `keyLabel`, `load`, `save`.
+- `onAction` mengembalikan `true` hanya bila aksi dipakai; `pause` yang tidak dipakai membuka menu.
+- Tanpa `onRestart`, Restart memasang ulang komponen.
+- Loop memakai `useLoop` (fixed step, berhenti saat dijeda). Canvas memakai `GameCanvas`.
+- Simpanan lewat `Doc<T>`: naikkan `version` bila bentuknya berubah, dan validasi di `parse`.
+- Manifest yang menerima ketikan memakai `textInput: true`.
+- Komponen bersama ada di `src/framework/ui/`; pakai itu sebelum membuat yang baru.
 
 ## Cara memport satu app
 
@@ -156,8 +170,9 @@ Spasi 4, 8, 16, 24, 32, 48. Radius 6, 10, 16, pill. Ukuran teks 13, 15, 16, 22, 
 ## HP, keyboard, aksesibilitas
 
 - Nyaman dari lebar 360 px sampai desktop. Halaman tidak pernah scroll horizontal.
-- Semua input keyboard lewat satu peta aksi (up, down, left, right, action, pause). Remap
-  tombol dan gamepad dikerjakan di tahap akhir.
+- Semua input (keyboard, gamepad, sentuh) lewat satu peta aksi (up, down, left, right, action,
+  pause) yang bisa dipetakan ulang. App tidak membaca tombol aksi sendiri. Untuk sentuh ada
+  `TouchPad`.
 - Setiap fungsi bisa dilakukan dengan sentuh **dan** dengan keyboard. Klik kanan dan hover harus
   punya padanan sentuh (mode, tekan lama, atau tombol yang selalu tampak). Target sentuh ≥ 44 px.
 - Input pakai Pointer Events; area main memakai `touch-action` yang mencegah scroll saat bermain.

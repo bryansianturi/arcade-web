@@ -15,6 +15,7 @@
   --danger: light-dark(#d63034, #e5484d);
   --shadow: light-dark(rgb(24 24 28 / 16%), rgb(0 0 0 / 47%));
   --overlay: light-dark(rgb(24 24 28 / 47%), rgb(8 8 9 / 71%));
+  --grip: color-mix(in srgb, var(--text-muted) 70%, var(--surface));
 
   /* Text: each reaches 4.5:1 on its backgrounds (see tokens.test.ts) */
   --text: light-dark(#171717, #ededed);

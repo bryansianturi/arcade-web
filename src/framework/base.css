@@ -64,3 +64,18 @@ h1 {
   outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
+
+/* Motion off: by the setting, or because the system asks for less. */
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
