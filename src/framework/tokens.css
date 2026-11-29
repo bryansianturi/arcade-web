@@ -1,0 +1,59 @@
+/* Design tokens, from core/theme.py of the Python version. light-dark(light, dark). */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces, fills and lines */
+  --bg: light-dark(#f4f4f5, #141415);
+  --surface: light-dark(#ffffff, #1b1b1d);
+  --surface-alt: light-dark(#ebebed, #252528);
+  --surface-hover: light-dark(#e0e0e3, #313135);
+  --border: light-dark(#dcdce0, #303034);
+  --primary: light-dark(#f2b234, #f2b234);
+  --accent-ink: light-dark(#9a6000, #f2b234);
+  --success: light-dark(#168c46, #4cc38a);
+  --warning: light-dark(#b06e00, #f2b234);
+  --danger: light-dark(#d63034, #e5484d);
+  --shadow: light-dark(rgb(24 24 28 / 16%), rgb(0 0 0 / 47%));
+  --overlay: light-dark(rgb(24 24 28 / 47%), rgb(8 8 9 / 71%));
+
+  /* Text: each reaches 4.5:1 on its backgrounds (see tokens.test.ts) */
+  --text: light-dark(#171717, #ededed);
+  --text-muted: light-dark(#606066, #9b9ba1);
+  --text-on-accent: light-dark(#1c1404, #1c1404);
+  --text-on-danger: light-dark(#ffffff, #1c1404);
+  --accent-text: light-dark(#8c5700, #f2b234);
+  --success-text: light-dark(#127339, #4cc38a);
+  --warning-text: light-dark(#8d5800, #f2b234);
+  --danger-text: light-dark(#bc2a2e, #eb7478);
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --text-size-caption: 0.8125rem;
+  --text-size-label: 0.9375rem;
+  --text-size-body: 1rem;
+  --text-size-title: 1.375rem;
+  --text-size-heading: 1.875rem;
+  --text-size-display: 2.75rem;
+
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', var(--font-ui);
+}
+
+/* An explicit choice beats the system preference. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

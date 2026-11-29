@@ -1,0 +1,8 @@
+dist/
+test-results/
+playwright-report/
+package-lock.json
+public/fonts/
+# Hand-formatted documents
+CLAUDE.md
+docs/
