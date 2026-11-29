@@ -9,7 +9,17 @@
   import type { AppEntry } from './registry';
   import { goHome } from './router.svelte';
   import NotReady from './NotReady.svelte';
-  import { input, recordPlay, store } from './services.svelte';
+  import {
+    bestReplay,
+    bestScore,
+    display,
+    input,
+    keepReplay,
+    recordPlay,
+    store,
+    submitScore,
+    unlockAchievement,
+  } from './services.svelte';
   import Button from './ui/Button.svelte';
   import Dialog from './ui/Dialog.svelte';
 
@@ -38,6 +48,17 @@
       onRestart: (handler) => (handlers.restart = handler),
       held: (action) => input.held(action),
       keyLabel: (action) => input.label(action),
+      get dark() {
+        return display.dark;
+      },
+      get motion() {
+        return display.motion;
+      },
+      submitScore: (score, variant) => submitScore(entry.manifest, score, variant),
+      bestScore: (variant) => bestScore(entry.manifest.id, variant),
+      unlock: (id) => unlockAchievement(entry.manifest, id),
+      bestReplay: (variant) => bestReplay(entry.manifest.id, variant),
+      offerReplay: (replay) => keepReplay(entry.manifest, replay),
       load: (doc) => store.read(key(), doc),
       save: (doc, data) => store.write(key(), doc, data),
     };
@@ -98,12 +119,12 @@
     if (entry.manifest.category === 'game') pause();
   }
 
-  // In a game, a clicked button must not keep the focus, or Space would press it again.
+  // In a game, a clicked button or option must not keep the focus, or Space would go to it.
   // Keyboard presses (detail 0) keep it: those players are moving between controls.
   function freeSpaceKey(area: HTMLElement) {
     const release = (event: MouseEvent) => {
       if (event.detail === 0 || entry.manifest.category !== 'game') return;
-      (event.target as Element).closest('button')?.blur();
+      (event.target as Element).closest<HTMLElement>('button, input[type="radio"]')?.blur();
     };
     area.addEventListener('click', release);
     return () => area.removeEventListener('click', release);

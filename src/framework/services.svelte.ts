@@ -1,9 +1,15 @@
-/** The shared, app-wide state: storage, settings and input bindings. */
+/** The shared, app-wide state: storage, settings, input bindings and records. */
+import { MediaQuery } from 'svelte/reactivity';
+import { achievementsDoc, unlock } from './achievements';
 import { favoritesDoc, toggleFavorite } from './favorites';
 import { InputMap, bindingsDoc } from './input';
+import type { Manifest } from './manifest';
+import { offerReplay, replaysDoc, type Replay } from './replay';
+import { DEFAULT_VARIANT, localDate, recordScore, scoresDoc } from './scores';
 import { applySettings, settingsDoc, type Settings } from './settings';
 import { startSession, statsDoc } from './stats';
 import { Store, type Problem } from './storage';
+import { showToast } from './toasts.svelte';
 
 let problem = $state<Problem | null>(null);
 
@@ -49,4 +55,48 @@ export const readStats = () => store.read('stats', statsDoc);
 export function recordPlay(id: string): void {
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a value, never stored
   store.write('stats', statsDoc, startSession(readStats(), id, new Date()));
+}
+
+const systemDark = new MediaQuery('(prefers-color-scheme: dark)');
+const lessMotion = new MediaQuery('(prefers-reduced-motion: reduce)');
+
+export const display = {
+  get dark() {
+    return settings.theme === 'system' ? systemDark.current : settings.theme === 'dark';
+  },
+  get motion() {
+    return settings.animations && !lessMotion.current;
+  },
+};
+
+export function submitScore(manifest: Manifest, score: number, variant = DEFAULT_VARIANT) {
+  const order = manifest.scores?.order ?? 'higher';
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a value, never stored
+  const today = localDate(new Date());
+  const scores = store.read('scores', scoresDoc);
+  const next = recordScore(scores, manifest.id, score, variant, order, today);
+  if (next) store.write('scores', scoresDoc, next);
+  return next !== undefined;
+}
+
+export const bestScore = (app: string, variant = DEFAULT_VARIANT) =>
+  store.read('scores', scoresDoc)[app]?.[variant]?.score;
+
+export function unlockAchievement(manifest: Manifest, id: string): void {
+  const unlocked = store.read('achievements', achievementsDoc);
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a value, never stored
+  const found = unlock(unlocked, manifest, id, new Date());
+  if (!found) return;
+  store.write('achievements', achievementsDoc, found.unlocked);
+  showToast(found.achievement.name, `Achievement unlocked, ${manifest.name}`);
+}
+
+export const bestReplay = (app: string, variant = DEFAULT_VARIANT) =>
+  store.read(`replays/${app}`, replaysDoc)[variant];
+
+export function keepReplay(manifest: Manifest, replay: Replay): void {
+  const name = `replays/${manifest.id}`;
+  const order = manifest.scores?.order ?? 'higher';
+  const next = offerReplay(store.read(name, replaysDoc), replay, order);
+  if (next) store.write(name, replaysDoc, next);
 }

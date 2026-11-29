@@ -2,6 +2,7 @@
 import { createContext, type Component } from 'svelte';
 import type { Action, ActionEvent } from './input';
 import type { Manifest } from './manifest';
+import type { Replay } from './replay';
 import type { Doc } from './storage';
 
 export interface AppContext {
@@ -22,6 +23,18 @@ export interface AppContext {
   held(action: Action): boolean;
   /** The key to show in a hint. */
   keyLabel(action: Action): string;
+  /** For play areas that have their own light and dark colors. */
+  readonly dark: boolean;
+  /** False when the player turned animations off, or the system asks for less motion. */
+  readonly motion: boolean;
+  /** Record a score; true if it is a new best. Better means what the manifest says. */
+  submitScore(score: number, variant?: string): boolean;
+  bestScore(variant?: string): number | undefined;
+  /** Unlock one of the manifest's achievements; repeats do nothing. */
+  unlock(achievementId: string): void;
+  bestReplay(variant?: string): Replay | undefined;
+  /** Keep this run if it beats the stored one for its variant. */
+  offerReplay(replay: Replay): void;
   /** This app's own saved data. Save when it changes: a tab can close at any time. */
   load<T>(doc: Doc<T>): T;
   save<T>(doc: Doc<T>, data: T): void;

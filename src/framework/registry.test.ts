@@ -123,3 +123,22 @@ test('every bundled app is valid and loads', async () => {
     if (!entry.manifest.unfinished) expect(await entry.load!()).toBeTypeOf('function');
   }
 });
+
+// Ported from test_apps_smoke.py::test_unlocked_achievements_are_declared.
+test('every achievement a finished app declares can be unlocked, and no others', () => {
+  const sources = import.meta.glob(['../apps/*/*.{ts,svelte}', '!../apps/*/*.test.ts'], {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  }) as Record<string, string>;
+  for (const { manifest } of registry.listed) {
+    if (manifest.unfinished) continue;
+    const used = new Set(
+      Object.entries(sources)
+        .filter(([path]) => path.startsWith(`../apps/${manifest.id}/`))
+        .flatMap(([, code]) => [...code.matchAll(/\bunlock\(\s*'(\w+)'/g)].map((m) => m[1]!)),
+    );
+    const declared = (manifest.achievements ?? []).map((a) => a.id);
+    expect([...used].sort(), manifest.id).toEqual(declared.sort());
+  }
+});

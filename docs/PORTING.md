@@ -172,12 +172,12 @@ dan README; hanya calculator, chess, dan snake yang dibaca penuh. Kolom baris = 
 4. Sisa app: M, lalu S, lalu B.
 5. Layar sisanya, smoke test semua app, publikasi Pages.
 
-Status 2026-11-30: tahap 1 dan 2 selesai. Tahap 3 selesai: launcher kartrid, 6 sampul percobaan
-(menunggu penilaian), favorit, "Recently played", Settings, dan Controls. Enam app percobaan masih
-`unfinished`. Ringkasan "N games and N tools" di header sengaja dibuang.
-Belum: sampul 35 app lain, skor dan badge-nya di kartrid, achievement, statistik (waktu main),
-daily, replay, toast, layar High Scores/Achievements/Stats, reset high scores, dan animasi sampul
-membesar (View Transitions).
+Status 2026-11-30: tahap 1 sampai 3 selesai (launcher kartrid, favorit, "Recently played",
+Settings, Controls; ringkasan "N games and N tools" sengaja dibuang). Enam sampul percobaan
+menunggu penilaian akhir. **Snake** selesai diport, beserta skor, achievement, replay, toast, dan
+swipe. Calculator, Chess, Sudoku, Star Siege, dan World Clock masih `unfinished`.
+Belum: sampul 35 app lain, badge skor di kartrid, statistik (waktu main), daily, layar High
+Scores/Achievements/Stats, reset high scores, dan animasi sampul membesar (View Transitions).
 
 ## 7. Keputusan lanjutan (diterima 2026-11-29)
 

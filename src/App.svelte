@@ -5,6 +5,7 @@
   import { router } from './framework/router.svelte';
   import { storageNotice } from './framework/services.svelte';
   import Button from './framework/ui/Button.svelte';
+  import Toasts from './framework/ui/Toasts.svelte';
   import Controls from './screens/Controls.svelte';
   import Home from './screens/Home.svelte';
   import Settings from './screens/Settings.svelte';
@@ -32,6 +33,8 @@
 </script>
 
 <svelte:head><title>{title}</title></svelte:head>
+
+<Toasts />
 
 {#if storageNotice.problem}
   <div class="notice" role="status">

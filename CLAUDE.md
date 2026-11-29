@@ -65,8 +65,9 @@ e2e/                 smoke test Playwright
 menemukan app dengan `import.meta.glob` atas `src/apps/*/manifest.ts`; `App.svelte` dimuat saat
 dibuka. Folder berawalan `_` tidak tampil di launcher tetapi bisa dibuka lewat URL
 (`#/app/template`). Satu tes memvalidasi semua manifest: `id` cocok dengan folder (tanpa `_`) dan
-unik, field lengkap, punya `Cover.svelte`, game punya 2–4 achievement (template dikecualikan). Tes
-bahwa semua achievement bisa terbuka ditambahkan bersama layanan achievement.
+unik, field lengkap, punya `Cover.svelte`, game punya 2–4 achievement (template dikecualikan). Tes yang sama
+memeriksa bahwa app yang selesai membuka semua achievement-nya, dengan `unlock('id')` tertulis
+langsung di kode.
 
 App yang sudah tampil di rak tetapi belum diport memakai `unfinished: true` di manifest dan belum
 punya `App.svelte`; hapus tanda itu saat app-nya selesai.
@@ -79,7 +80,11 @@ bawah, 3–4 warna).
 Mulai dari salinan `src/apps/_template/`.
 
 - `const app = useApp()` saat komponen dibuat: `paused`, `pause`, `exit`, `onAction`, `onRestart`,
-  `held`, `keyLabel`, `load`, `save`.
+  `held`, `keyLabel`, `dark`, `motion`, `submitScore`, `bestScore`, `unlock`, `bestReplay`,
+  `offerReplay`, `load`, `save`.
+- Alur game (layar mulai, jeda, selesai, replay) ada di `session.ts` tanpa DOM, yang menerima
+  layanan sebagai argumen; contohnya `apps/snake/`.
+- Sentuh: `TouchPad`, dan `swipe` untuk game yang diarahkan di area main.
 - `onAction` mengembalikan `true` hanya bila aksi dipakai; `pause` yang tidak dipakai membuka menu.
 - Tanpa `onRestart`, Restart memasang ulang komponen.
 - Loop memakai `useLoop` (fixed step, berhenti saat dijeda). Canvas memakai `GameCanvas`.
