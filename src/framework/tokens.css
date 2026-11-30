@@ -33,6 +33,7 @@
   --key-face: light-dark(#ffffff, #2e2e32);
   --key-side: light-dark(#b9b9c0, #050506);
   --key-edge: light-dark(#cfcfd5, #44444a);
+  --primary-side: light-dark(#b27c12, #8f620c);
   --slot: light-dark(#e2e2e5, #0e0e0f);
 
   /* Speckled plastic, and the fibres in label paper. Generated noise, no image files. */

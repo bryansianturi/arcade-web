@@ -65,6 +65,76 @@ h1 {
   outline-offset: 2px;
 }
 
+/*
+ * Physical keys, inside any element with class "keys" (or one button with class "key"):
+ * a side shows under each face, and pressing sinks it. The doubled class names beat the
+ * components' own scoped styles.
+ */
+.keys .button.button,
+button.key.key {
+  border: 1px solid var(--key-edge);
+  background: var(--grain), var(--key-face);
+  box-shadow: 0 4px 0 var(--key-side);
+  transition:
+    translate 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+
+.keys .button.button:not(.primary):hover,
+button.key.key:hover {
+  background: var(--grain), var(--surface-hover);
+}
+
+.keys .button.primary {
+  border-color: transparent;
+  background: var(--primary);
+  box-shadow: 0 4px 0 var(--primary-side);
+}
+
+.keys .button.button:active:not(:disabled),
+button.key.key:active {
+  transform: none;
+  box-shadow: 0 1px 0 var(--key-side);
+  translate: 0 3px;
+}
+
+.keys .button.primary:active {
+  box-shadow: 0 1px 0 var(--primary-side);
+}
+
+/* Option keys latch: the chosen one stays down, with its amber lamp lit. */
+.keys .track {
+  gap: var(--space-sm);
+  padding: 6px 6px 10px;
+  border: 0;
+  background: var(--slot);
+  box-shadow: inset 0 2px 4px var(--shadow);
+}
+
+.keys .track input {
+  z-index: 1; /* a moved key would otherwise cover its own radio */
+}
+
+.keys .track span {
+  min-width: 72px;
+  border: 1px solid var(--key-edge);
+  background: var(--grain), var(--key-face);
+  color: var(--text);
+  box-shadow: 0 4px 0 var(--key-side);
+  transition:
+    translate 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+
+.keys .track.track input:active + span,
+.keys .track.track input:checked + span {
+  background: var(--grain), var(--key-face);
+  box-shadow:
+    0 1px 0 var(--key-side),
+    inset 0 -3px 0 var(--accent-ink);
+  translate: 0 3px;
+}
+
 /* Motion off: by the setting, or because the system asks for less. */
 :root[data-motion='off'] *,
 :root[data-motion='off'] *::before {

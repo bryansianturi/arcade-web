@@ -178,8 +178,9 @@
     />
 
     {#if view.mode === 'ready'}
-      <div class="over">
-        <div class="card">
+      <!-- Low on the board, so the snake stays in sight where there is room. -->
+      <div class="over start">
+        <div class="card keys">
           <Segmented
             legend="Edges"
             hideLegend
@@ -205,7 +206,7 @@
       </div>
     {:else if view.mode === 'paused'}
       <div class="over">
-        <div class="card">
+        <div class="card keys">
           <h2>Paused</h2>
           <Button variant="primary" onclick={() => act(() => session.resume())}>Continue</Button>
           <KeyHints hints={[{ keys: [app.keyLabel('action')], label: 'Continue' }]} />
@@ -213,7 +214,7 @@
       </div>
     {:else if view.mode === 'over'}
       <div class="over">
-        <div class="card result" {@attach focusFirst}>
+        <div class="card result keys" {@attach focusFirst}>
           <h2>{view.won ? 'Board cleared' : 'Game over'}</h2>
           <p class:best={view.newBest}>
             {view.newBest ? `New high score: ${view.score}` : `Score ${view.score}`}
@@ -292,6 +293,10 @@
     display: grid;
     place-items: center;
     padding: var(--space-sm);
+  }
+
+  .over.start {
+    align-items: end;
   }
 
   .top {

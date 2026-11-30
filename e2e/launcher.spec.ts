@@ -3,13 +3,20 @@ import { expect, test } from './fixtures';
 
 const NAMES = ['Calculator', 'Chess', 'Snake', 'Star Siege', 'Sudoku', 'World Clock'];
 
-const section = (page: Page, name: string) => page.getByRole('region', { name });
 const shelf = (page: Page) => page.locator('section').last();
+const featured = (page: Page) => page.getByRole('region', { name: 'Last played' });
 const links = (page: Page) => shelf(page).getByRole('link');
 const search = (page: Page) => page.getByRole('searchbox', { name: 'Search apps' });
 const card = (page: Page, name: string) => shelf(page).getByRole('link', { name, exact: true });
 const star = (page: Page, name: string) =>
   shelf(page).getByRole('button', { name: `Favorite ${name}` });
+const order = (page: Page) =>
+  links(page).evaluateAll((all) => all.map((link) => link.getAttribute('data-id')));
+const played = (page: Page, id: string) =>
+  page.evaluate((app) => {
+    const entry = { seconds: 0, sessions: 1, lastPlayed: new Date().toISOString() };
+    localStorage.setItem('arcade-web:stats', JSON.stringify({ v: 1, data: { [app]: entry } }));
+  }, id);
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
@@ -24,12 +31,6 @@ test('every app has a labelled cartridge', async ({ page }) => {
 });
 
 test('the cartridges carry no filler', async ({ page }) => {
-  await card(page, 'Chess').hover();
-  await star(page, 'Chess').click();
-  const favorite = section(page, 'Favorites').getByRole('link', { name: 'Chess' });
-  // Small cartridges show the name; the description is still announced.
-  await expect(favorite).toHaveAccessibleDescription(/^Full rules/);
-  await expect(favorite.getByText(/^Full rules/)).toHaveCSS('width', '1px');
   await expect(page.getByText('Not ready yet')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: 'Arcade' })).toBeVisible();
 });
@@ -64,16 +65,20 @@ test('a search with no match says so and can be cleared', async ({ page }) => {
   await expect(links(page)).toHaveCount(NAMES.length);
 });
 
-test('the star adds a favorite without opening the app, and it persists', async ({ page }) => {
-  await expect(section(page, 'Favorites')).toHaveCount(0);
-  await card(page, 'Chess').hover();
-  await star(page, 'Chess').click();
-  await expect(section(page, 'Favorites').getByRole('link', { name: 'Chess' })).toBeVisible();
-  expect(new URL(page.url()).hash).toBe('');
+test('a favorite moves to the front of the shelf, once, and stays there', async ({ page }) => {
+  await card(page, 'Snake').hover();
+  await star(page, 'Snake').click();
+  await expect(star(page, 'Snake')).toHaveAttribute('aria-pressed', 'true');
+  expect((await order(page))[0]).toBe('snake');
+  await expect(links(page)).toHaveCount(NAMES.length); // no second copy
+  await expect(page.locator('li.divided')).toHaveCount(1);
+  expect(new URL(page.url()).hash).toBe(''); // the star doesn't open the app
   await page.reload();
-  await expect(section(page, 'Favorites').getByRole('link', { name: 'Chess' })).toBeVisible();
-  await section(page, 'Favorites').getByRole('button', { name: 'Favorite Chess' }).click();
-  await expect(section(page, 'Favorites')).toHaveCount(0);
+  expect((await order(page))[0]).toBe('snake');
+  await card(page, 'Snake').hover();
+  await star(page, 'Snake').click();
+  expect((await order(page))[0]).toBe('calculator');
+  await expect(page.locator('li.divided')).toHaveCount(0);
 });
 
 test('arrows move between cartridges, Ctrl+D favorites and Enter opens', async ({ page }) => {
@@ -82,12 +87,13 @@ test('arrows move between cartridges, Ctrl+D favorites and Enter opens', async (
   await page.keyboard.press('ArrowRight');
   await expect(card(page, 'Chess')).toBeFocused();
   await page.keyboard.press('Control+d');
-  await expect(section(page, 'Favorites').getByRole('link', { name: 'Chess' })).toBeVisible();
-  await expect(card(page, 'Chess')).toBeFocused(); // the same app stays selected
-  await page.keyboard.press('ArrowUp');
-  await expect(section(page, 'Favorites').getByRole('link', { name: 'Chess' })).toBeFocused();
+  await expect(star(page, 'Chess')).toHaveAttribute('aria-pressed', 'true');
+  await expect(card(page, 'Chess')).toBeFocused(); // the same app, now in front
+  expect((await order(page))[0]).toBe('chess');
+  await page.keyboard.press('ArrowRight');
+  await expect(card(page, 'Calculator')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: 'Chess' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Calculator' })).toBeVisible();
 });
 
 test('arrows reach the tabs and search, and Space opens a cartridge', async ({ page }) => {
@@ -110,16 +116,41 @@ test('returning keeps the search and the selected cartridge', async ({ page }) =
   await expect(card(page, 'Sudoku')).toBeFocused();
 });
 
-test('recently played comes from saved play times', async ({ page }) => {
-  await page.evaluate(() => {
-    const entry = { seconds: 0, sessions: 1, lastPlayed: new Date().toISOString() };
-    localStorage.setItem('arcade-web:stats', JSON.stringify({ v: 1, data: { snake: entry } }));
-  });
+test('the last played app stands in the console, taken off the shelf', async ({ page }) => {
+  await expect(featured(page)).toHaveCount(0);
+  await played(page, 'snake');
   await page.reload();
-  const snake = section(page, 'Recently played').getByRole('link', { name: 'Snake' });
-  await expect(snake).toHaveAccessibleDescription('Played just now');
-  await search(page).fill('s');
-  await expect(section(page, 'Recently played')).toHaveCount(0);
+  await expect(featured(page).getByRole('heading', { name: 'Snake' })).toBeVisible();
+  await expect(featured(page)).toContainText('Played just now');
+  await expect(card(page, 'Snake')).toHaveCount(0);
+  await expect(links(page)).toHaveCount(NAMES.length - 1);
+  await search(page).fill('sn');
+  await expect(featured(page)).toHaveCount(0);
+  await expect(card(page, 'Snake')).toBeVisible();
+  await search(page).fill('');
+  await featured(page).getByRole('link', { name: 'Play', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
+});
+
+test('returning from a game focuses it in the console', async ({ page }) => {
+  await card(page, 'Snake').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(featured(page).getByRole('link', { name: 'Snake', exact: true })).toBeFocused();
+});
+
+test('the console fits the screen and is reachable with arrows', async ({ page }) => {
+  await played(page, 'snake');
+  await page.reload();
+  await page.keyboard.press('ArrowDown');
+  await expect(featured(page).getByRole('link', { name: 'Snake', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(shelf(page).locator('a:focus')).toHaveCount(1);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
 });
 
 test('an unfinished app points to the original and does not count as played', async ({ page }) => {
@@ -129,7 +160,7 @@ test('an unfinished app points to the original and does not count as played', as
   await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(links(page)).toHaveCount(NAMES.length);
-  await expect(section(page, 'Recently played')).toHaveCount(0);
+  await expect(featured(page)).toHaveCount(0);
 });
 
 test('the description follows the pointer, or sits on the card', async ({ page, isMobile }) => {

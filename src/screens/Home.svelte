@@ -17,13 +17,14 @@
   import Cartridge from '../framework/ui/Cartridge.svelte';
   import KeyHints from '../framework/ui/KeyHints.svelte';
   import Segmented from '../framework/ui/Segmented.svelte';
+  import Console from './Console.svelte';
   import Wordmark from './Wordmark.svelte';
-  import { TABS, buildSections } from './launcher';
+  import { TABS, arrange } from './launcher';
 
   const apps = registry.listed.map((entry) => entry.manifest);
   const stats = readStats();
   const now = new Date();
-  const recentIds = recent(stats, 4, new Set(apps.map((app) => app.id)));
+  const recentIds = recent(stats, 1, new Set(apps.map((app) => app.id)));
 
   let tab = $state(memory.tab);
   let query = $state(memory.query);
@@ -33,8 +34,8 @@
   let search: HTMLInputElement;
   let help: HTMLElement;
 
-  const sections = $derived(buildSections(apps, favorites.ids, recentIds, tab, query));
-  const shown = $derived(sections.at(-1)!.apps);
+  const view = $derived(arrange(apps, favorites.ids, recentIds, tab, query));
+  const found = $derived(view.shelf.length + (view.featured ? 1 : 0));
   const described = $derived(active ? registry.find(active)?.manifest : undefined);
 
   $effect(() => {
@@ -42,13 +43,14 @@
     memory.query = query;
   });
 
-  const cartridge = (key: string) => root.querySelector<HTMLElement>(`[data-key="${key}"]`);
+  // Each app is on screen once, so its id finds it wherever it moved to.
+  const cartridge = (id: string) => root.querySelector<HTMLElement>(`a[data-id="${id}"]`);
 
   async function toggleFavorite(id: string) {
     favorites.toggle(id);
     await tick();
-    // If the focused copy left the Favorites row, stay on the same app in the shelf.
-    if (document.activeElement === document.body) cartridge(`all:${id}`)?.focus();
+    // Moving a cartridge drops its focus: stay on the same app.
+    if (document.activeElement === document.body) cartridge(id)?.focus();
   }
 
   function handle({ action, pressed, repeat, source }: ActionEvent): boolean {
@@ -95,15 +97,20 @@
     }
   }
 
+  function remember(id: string) {
+    memory.opened = id;
+    memory.scroll = window.scrollY;
+  }
+
   onMount(() => {
     const release = setActionHandler({ handle, textMode: () => true });
     if (memory.opened) {
-      const key = memory.opened;
+      const id = memory.opened;
       memory.opened = '';
       // After the screen change has moved focus to the top.
       requestAnimationFrame(() => {
         window.scrollTo(0, memory.scroll);
-        cartridge(key)?.focus({ preventScroll: true });
+        cartridge(id)?.focus({ preventScroll: true });
       });
     }
     return release;
@@ -112,18 +119,23 @@
 
 <svelte:window onkeydown={keydown} />
 
-<div class="launcher" bind:this={root}>
+<div class="launcher keys" bind:this={root}>
   <header>
     <h1><Wordmark /></h1>
     <nav>
-      <button type="button" class="help" popovertarget="shelf-keys" aria-label="Keyboard controls">
+      <button
+        type="button"
+        class="help key"
+        popovertarget="shelf-keys"
+        aria-label="Keyboard controls"
+      >
         ?
       </button>
       <Button href="#/settings" variant="ghost" data-nav>Settings</Button>
     </nav>
   </header>
 
-  <div id="shelf-keys" class="keys" popover bind:this={help}>
+  <div id="shelf-keys" class="help-panel" popover bind:this={help}>
     <KeyHints
       hints={[
         {
@@ -154,39 +166,39 @@
     />
   </div>
 
-  {#each sections as section (section.id)}
-    <section aria-label={section.title ?? 'Apps'}>
-      {#if section.title}<h2>{section.title}</h2>{/if}
-      <ul class:compact={section.id !== 'all'}>
-        {#each section.apps as app (app.id)}
-          {@const key = `${section.id}:${app.id}`}
-          {@const played = stats[app.id]?.lastPlayed}
-          <li>
-            <Cartridge
-              entry={registry.find(app.id)!}
-              {key}
-              compact={section.id !== 'all'}
-              caption={section.id === 'recent' && played
-                ? `Played ${formatAgo(played, now)}`
-                : undefined}
-              favorite={favorites.ids.includes(app.id)}
-              onopen={() => {
-                memory.opened = key;
-                memory.scroll = window.scrollY;
-              }}
-              onfavorite={() => toggleFavorite(app.id)}
-              onactive={(on) => (active = on ? app.id : undefined)}
-            />
-          </li>
-        {/each}
-      </ul>
-    </section>
-  {/each}
+  {#if view.featured}
+    {@const app = view.featured}
+    <Console
+      entry={registry.find(app.id)!}
+      played="Played {formatAgo(stats[app.id]!.lastPlayed, now)}"
+      favorite={favorites.ids.includes(app.id)}
+      onopen={() => remember(app.id)}
+      onfavorite={() => toggleFavorite(app.id)}
+      onactive={() => (active = undefined)}
+    />
+  {/if}
+
+  <section aria-label="Apps">
+    <ul>
+      {#each view.shelf as app, i (app.id)}
+        <!-- A small bookend closes the run of favorites. -->
+        <li class:divided={i === view.pinned - 1 && i < view.shelf.length - 1}>
+          <Cartridge
+            entry={registry.find(app.id)!}
+            favorite={favorites.ids.includes(app.id)}
+            onopen={() => remember(app.id)}
+            onfavorite={() => toggleFavorite(app.id)}
+            onactive={(on) => (active = on ? app.id : undefined)}
+          />
+        </li>
+      {/each}
+    </ul>
+  </section>
 
   <p class="visually-hidden" role="status">
-    {query ? `${shown.length} app${shown.length === 1 ? '' : 's'} found` : ''}
+    {query ? `${found} app${found === 1 ? '' : 's'} found` : ''}
   </p>
-  {#if shown.length === 0}
+  {#if found === 0}
     <div class="empty">
       <h2>{query ? `No apps match "${query}"` : 'No apps in this category yet'}</h2>
       {#if query}
@@ -223,11 +235,6 @@
     margin-bottom: var(--space-lg);
   }
 
-  nav {
-    display: flex;
-    gap: var(--space-xs);
-  }
-
   .help {
     width: 44px;
     height: 44px;
@@ -237,67 +244,9 @@
     cursor: pointer;
   }
 
-  /* Physical keys: a side shows under each face, and pressing sinks it. */
-  .help,
-  nav :global(.button),
-  .empty :global(.button) {
-    border: 1px solid var(--key-edge);
-    background: var(--grain), var(--key-face);
-    box-shadow: 0 4px 0 var(--key-side);
-    transition:
-      translate 70ms ease-out,
-      box-shadow 70ms ease-out;
-  }
-
-  .help:hover,
-  nav :global(.button:hover),
-  .empty :global(.button:hover) {
-    background: var(--grain), var(--surface-hover);
-  }
-
-  .help:active,
-  nav :global(.button:active),
-  .empty :global(.button:active) {
-    box-shadow: 0 1px 0 var(--key-side);
-    transform: none;
-    translate: 0 3px;
-  }
-
   nav {
+    display: flex;
     gap: var(--space-sm);
-  }
-
-  /* Category keys latch: the chosen one stays down, with its amber lamp lit. */
-  .tabs :global(input) {
-    z-index: 1; /* a moved key would otherwise cover its own radio */
-  }
-
-  .tabs :global(.track) {
-    gap: var(--space-sm);
-    padding: 6px 6px 10px;
-    border: 0;
-    background: var(--slot);
-    box-shadow: inset 0 2px 4px var(--shadow);
-  }
-
-  .tabs :global(span) {
-    min-width: 72px;
-    border: 1px solid var(--key-edge);
-    background: var(--grain), var(--key-face);
-    color: var(--text);
-    box-shadow: 0 4px 0 var(--key-side);
-    transition:
-      translate 70ms ease-out,
-      box-shadow 70ms ease-out;
-  }
-
-  .tabs :global(input:active + span),
-  .tabs :global(input:checked + span) {
-    background: var(--grain), var(--key-face);
-    box-shadow:
-      0 1px 0 var(--key-side),
-      inset 0 -3px 0 var(--accent-ink);
-    translate: 0 3px;
   }
 
   @media (hover: none) and (pointer: coarse) {
@@ -306,7 +255,7 @@
     }
   }
 
-  .keys {
+  .help-panel {
     max-width: min(420px, calc(100vw - 2 * var(--space-md)));
     padding: var(--space-lg);
     border: 1px solid var(--border);
@@ -316,7 +265,7 @@
     box-shadow: 0 8px 32px var(--shadow);
   }
 
-  .keys::backdrop {
+  .help-panel::backdrop {
     background: var(--overlay);
   }
 
@@ -358,15 +307,6 @@
     }
   }
 
-  section + section {
-    margin-top: var(--space-xl);
-  }
-
-  section h2 {
-    margin-bottom: var(--space-sm);
-    font-size: var(--text-size-title);
-  }
-
   ul {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -379,13 +319,9 @@
     list-style: none;
   }
 
-  ul.compact {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  }
-
   /* Two cartridges across on a phone. */
   @media (max-width: 560px) {
-    ul:not(.compact) {
+    ul {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--space-sm);
     }
@@ -400,6 +336,28 @@
     min-width: 0;
     padding-bottom: 12px;
     scroll-margin: var(--space-xl) 0 96px;
+  }
+
+  li.divided::before {
+    content: '';
+    position: absolute;
+    top: var(--space-lg);
+    right: calc(-1 * var(--space-md) / 2 - 2px);
+    bottom: 18px;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--accent-ink);
+  }
+
+  @media (max-width: 560px) {
+    li.divided::before {
+      right: calc(-1 * var(--space-sm) / 2 - 2px);
+    }
+
+    /* At the end of a two-across row the bookend would look like a stray line. */
+    li.divided:nth-child(even)::before {
+      display: none;
+    }
   }
 
   /*

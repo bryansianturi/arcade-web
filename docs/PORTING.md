@@ -16,7 +16,7 @@ Sumber: `/Users/bryansianturi/code/arcade-app`, branch `redesign`, **commit `f4e
 | Fitur lama | Di web | Status |
 |---|---|---|
 | Plugin: folder + manifest, auto-discovery | `import.meta.glob`; validasi oleh TypeScript dan satu tes | Port |
-| Launcher: Favorites, Recently played, rak kartrid | HTML/CSS grid responsif | Port |
+| Launcher: Favorites, Recently played, rak kartrid | Konsol untuk app terakhir dimainkan; favorit di depan rak; tiap app tampil sekali | Selesai, diubah |
 | Tab All / Games / Tools, cari sambil mengetik | Sama. `Tab` kembali ke fungsi fokus browser; kategori dipindah dengan panah pada tablist | Port, diubah |
 | Navigasi keyboard di launcher, `Ctrl+D` favorit | Panah antar kartu; `preventDefault` agar tidak membuat bookmark | Port |
 | Bar deskripsi di bawah (hover) | Desktop sama; di HP deskripsi tampil di kartu | Port, diubah |

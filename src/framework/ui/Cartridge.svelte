@@ -5,12 +5,6 @@
 
   interface Props {
     entry: AppEntry;
-    /** Unique on the page, to return the focus to this cartridge. */
-    key: string;
-    /** The small, wide version used in the Favorites and Recently played rows. */
-    compact?: boolean;
-    /** Replaces the description, e.g. "Played 5 min ago". */
-    caption?: string;
     favorite: boolean;
     onopen: () => void;
     onfavorite: () => void;
@@ -18,7 +12,7 @@
     onactive: (active: boolean) => void;
   }
 
-  let { entry, key, compact, caption, favorite, onopen, onfavorite, onactive }: Props = $props();
+  let { entry, favorite, onopen, onfavorite, onactive }: Props = $props();
   const id = $props.id();
   const manifest = $derived(entry.manifest);
   const Cover = $derived(entry.cover);
@@ -30,7 +24,6 @@
 
 <div
   class="cartridge"
-  class:compact
   role="group"
   aria-labelledby="{id}-name"
   onpointerenter={() => onactive(true)}
@@ -41,7 +34,6 @@
   <a
     href={appHref(manifest.id)}
     data-nav
-    data-key={key}
     data-id={manifest.id}
     aria-labelledby="{id}-name"
     aria-describedby="{id}-note"
@@ -67,9 +59,7 @@
         </span>
         <span class="text">
           <span class="name" id="{id}-name">{manifest.name}</span>
-          <span id="{id}-note" class="note" class:quiet={!caption}>
-            {caption ?? manifest.description}
-          </span>
+          <span id="{id}-note" class="note">{manifest.description}</span>
         </span>
       </span>
     </span>
@@ -239,21 +229,9 @@
     line-height: 1.4;
   }
 
-  /*
-   * The description is kept for screen readers but not shown on small cartridges, nor
-   * with a pointer, where the bar below shows it.
-   */
-  .compact .quiet {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
+  /* With a pointer, the description appears in the bar below instead. */
   @media (hover: hover) {
-    .quiet {
+    .note {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -261,28 +239,6 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-  }
-
-  .compact .shell {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: 24px 12px 12px;
-  }
-
-  .compact .socket {
-    flex: none;
-    width: 96px;
-  }
-
-  .compact .text {
-    padding-block: 0;
-  }
-
-  .compact .note {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .star {

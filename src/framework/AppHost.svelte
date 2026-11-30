@@ -157,7 +157,7 @@
 />
 <svelte:document onvisibilitychange={() => document.hidden && autoPause()} />
 
-<header>
+<header class="keys">
   <Button variant="ghost" onclick={goHome}>Back</Button>
   <h1>{entry.manifest.name}</h1>
   {#if entry.manifest.category === 'game' && !entry.manifest.unfinished}

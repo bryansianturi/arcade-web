@@ -149,7 +149,11 @@ Bahan yang sudah disetujui, sejauh ini di launcher:
 - Kontrol adalah tombol fisik: sisi tebal di bawah muka tombol, turun saat ditekan; pilihan yang
   aktif tetap tertekan dengan lampu amber.
 - Logo "Arcade" digambar dari bentuk kartrid (`screens/Wordmark.svelte`), tanpa subjudul.
-- Kartrid tidak memuat teks pengisi; kartu kecil hanya nama, atau waktu terakhir dimainkan.
+- Kartrid tidak memuat teks pengisi.
+- Satu fokus di launcher: app yang terakhir dimainkan berdiri di slot konsol dengan tombol
+  Play/Open. Favorit berada di depan rak dengan pembatas kecil. Tiap app tampil satu kali.
+- Tombol fisik dipakai lewat kelas `keys` pada wadahnya (`base.css`): sejauh ini launcher, header
+  app, dan kartu di area main.
 
 Sampul dikerjakan sebagai percobaan dulu (Chess, Snake, Sudoku, Calculator, World Clock, Star
 Siege) beserta launcher. Minta penilaian saya sebelum menggambar sisanya.
