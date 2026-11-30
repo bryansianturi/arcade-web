@@ -102,6 +102,11 @@ button.key.key:active {
   box-shadow: 0 1px 0 var(--primary-side);
 }
 
+/* On a plain key face, a destructive key is marked by its lettering. */
+.keys .button.danger {
+  color: var(--danger-text);
+}
+
 /* Option keys latch: the chosen one stays down, with its amber lamp lit. */
 .keys .track {
   gap: var(--space-sm);

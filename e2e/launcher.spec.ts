@@ -154,7 +154,7 @@ test('the console fits the screen and is reachable with arrows', async ({ page }
 });
 
 test('an unfinished app points to the original and does not count as played', async ({ page }) => {
-  await card(page, 'Chess').click();
+  await card(page, 'Sudoku').click();
   await expect(page.getByRole('heading', { name: 'Not ready yet' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Play the original version' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);

@@ -15,7 +15,7 @@
   import { formatAgo, recent } from '../framework/stats';
   import Button from '../framework/ui/Button.svelte';
   import Cartridge from '../framework/ui/Cartridge.svelte';
-  import KeyHints from '../framework/ui/KeyHints.svelte';
+  import HelpButton from '../framework/ui/HelpButton.svelte';
   import Segmented from '../framework/ui/Segmented.svelte';
   import Console from './Console.svelte';
   import Wordmark from './Wordmark.svelte';
@@ -32,7 +32,7 @@
   let active = $state<string>();
   let root: HTMLElement;
   let search: HTMLInputElement;
-  let help: HTMLElement;
+  let help: HelpButton;
 
   const view = $derived(arrange(apps, favorites.ids, recentIds, tab, query));
   const found = $derived(view.shelf.length + (view.featured ? 1 : 0));
@@ -56,9 +56,10 @@
   function handle({ action, pressed, repeat, source }: ActionEvent): boolean {
     if (!pressed) return false;
     // Esc closes the help by itself; leave it to the browser.
-    if (help.matches(':popover-open')) {
+    const open = root.querySelector<HTMLElement>(':popover-open');
+    if (open) {
       if (action !== 'pause' || source === 'keyboard') return false;
-      help.hidePopover();
+      open.hidePopover();
       return true;
     }
     if (action === 'pause') {
@@ -89,7 +90,7 @@
     if (event.altKey || event.target === search) return;
     if (event.key === '?') {
       event.preventDefault();
-      help.togglePopover();
+      help.toggle();
     } else if (event.key === 'Backspace' ? query : event.key.length === 1 && event.key !== ' ') {
       // Start typing anywhere to search: the key lands in the newly focused field.
       search.focus();
@@ -123,32 +124,22 @@
   <header>
     <h1><Wordmark /></h1>
     <nav>
-      <button
-        type="button"
-        class="help key"
-        popovertarget="shelf-keys"
-        aria-label="Keyboard controls"
-      >
-        ?
-      </button>
+      <HelpButton
+        bind:this={help}
+        hints={[
+          {
+            keys: (['up', 'left', 'down', 'right'] as const).map((a) => input.label(a)),
+            label: 'Select',
+          },
+          { keys: ['Enter'], label: 'Open' },
+          { keys: ['Ctrl D'], label: 'Favorite' },
+          { keys: ['A–Z'], label: 'Search' },
+          { keys: [input.label('pause')], label: 'Clear search' },
+        ]}
+      />
       <Button href="#/settings" variant="ghost" data-nav>Settings</Button>
     </nav>
   </header>
-
-  <div id="shelf-keys" class="help-panel" popover bind:this={help}>
-    <KeyHints
-      hints={[
-        {
-          keys: (['up', 'left', 'down', 'right'] as const).map((a) => input.label(a)),
-          label: 'Select',
-        },
-        { keys: ['Enter'], label: 'Open' },
-        { keys: ['Ctrl D'], label: 'Favorite' },
-        { keys: ['A–Z'], label: 'Search' },
-        { keys: [input.label('pause')], label: 'Clear search' },
-      ]}
-    />
-  </div>
 
   <div class="toolbar">
     <div class="tabs">
@@ -235,38 +226,9 @@
     margin-bottom: var(--space-lg);
   }
 
-  .help {
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-md);
-    color: var(--text);
-    font: 600 var(--text-size-body) / 1 var(--font-ui);
-    cursor: pointer;
-  }
-
   nav {
     display: flex;
     gap: var(--space-sm);
-  }
-
-  @media (hover: none) and (pointer: coarse) {
-    .help {
-      display: none;
-    }
-  }
-
-  .help-panel {
-    max-width: min(420px, calc(100vw - 2 * var(--space-md)));
-    padding: var(--space-lg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: 0 8px 32px var(--shadow);
-  }
-
-  .help-panel::backdrop {
-    background: var(--overlay);
   }
 
   .toolbar {

@@ -6,13 +6,14 @@
     ({ href: string } & HTMLAnchorAttributes) | ({ href?: undefined } & HTMLButtonAttributes)
   );
 
-  let { variant = 'secondary', children, ...rest }: Props = $props();
+  // An extra class is added to the button's own, not put in their place.
+  let { variant = 'secondary', class: extra = '', children, ...rest }: Props = $props();
 </script>
 
 {#if rest.href !== undefined}
-  <a class="button {variant}" {...rest}>{@render children()}</a>
+  <a class="button {variant} {extra}" {...rest}>{@render children()}</a>
 {:else}
-  <button class="button {variant}" type="button" {...rest}>{@render children()}</button>
+  <button class="button {variant} {extra}" type="button" {...rest}>{@render children()}</button>
 {/if}
 
 <style>

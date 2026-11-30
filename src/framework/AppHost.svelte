@@ -106,6 +106,10 @@
       }
       return true;
     }
+    // An open help panel closes with Esc by itself; don't also pause.
+    if (action === 'pause' && source === 'keyboard' && document.querySelector(':popover-open')) {
+      return false;
+    }
     if (running() && mounted.handlers.action?.(event)) return true;
     if (action === 'pause' && pressed && !repeat) {
       if (running()) pause();
