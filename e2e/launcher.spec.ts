@@ -229,6 +229,10 @@ test('a gamepad walks the shelf and opens an app', async ({ page }) => {
   await press(15); // right
   await press(0); // A
   await expect(page.getByRole('heading', { level: 1, name: 'Chess' })).toBeVisible();
-  await press(1); // B
-  await expect(card(page, 'Chess')).toBeFocused();
+  await press(1); // B: the pause menu
+  await press(13); // down to Restart
+  await press(13); // down to Back to menu
+  await press(0); // A
+  // Chess has now been played, so it stands in the console.
+  await expect(featured(page).getByRole('link', { name: 'Chess', exact: true })).toBeFocused();
 });

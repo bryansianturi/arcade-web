@@ -10,6 +10,19 @@ export function backingSize(cssWidth: number, field: Size, pixelRatio: number) {
   return { width, height, scale: width / field.width };
 }
 
+/** Where a pointer is, in field units, given the canvas's box on the page. */
+export function toField(
+  clientX: number,
+  clientY: number,
+  shown: { left: number; top: number; width: number; height: number },
+  field: Size,
+) {
+  return {
+    x: ((clientX - shown.left) / shown.width) * field.width,
+    y: ((clientY - shown.top) / shown.height) * field.height,
+  };
+}
+
 /** Keeps `canvas` sharp at its displayed size and repaints whenever that changes. */
 export function createSurface(
   canvas: HTMLCanvasElement,
