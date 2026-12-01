@@ -172,12 +172,21 @@ dan README; hanya calculator, chess, dan snake yang dibaca penuh. Kolom baris = 
 4. Sisa app: M, lalu S, lalu B.
 5. Layar sisanya, smoke test semua app, publikasi Pages.
 
-Status 2026-11-30: tahap 1 sampai 3 selesai (launcher kartrid, favorit, "Recently played",
-Settings, Controls; ringkasan "N games and N tools" sengaja dibuang). Enam sampul percobaan
-menunggu penilaian akhir. **Snake** selesai diport, beserta skor, achievement, replay, toast, dan
-swipe. Calculator, Chess, Sudoku, Star Siege, dan World Clock masih `unfinished`.
+Status 2026-11-30: tahap 1 sampai 4 selesai. **Calculator, Chess, dan Snake** sudah diport
+(Chess: perft sama dengan tes lama, mesin di Web Worker). Sudoku, Star Siege, dan World Clock
+masih `unfinished`.
 Belum: sampul 35 app lain, badge skor di kartrid, statistik (waktu main), daily, layar High
 Scores/Achievements/Stats, reset high scores, dan animasi sampul membesar (View Transitions).
+
+Diperbaiki sebelum melanjutkan ke app lain (temuan tahap 4):
+
+1. Font TTF adalah 90% unduhan awal: ubah ke WOFF2 dan subset Latin.
+2. Kerangka tata letak game (status, area main, panel; tegak dan mendatar) menggantikan angka
+   `--chrome-height` dan media query per app.
+3. `app.onKey` untuk tombol khusus app (sudah menyaring jeda, modifier, fokus, popover).
+4. Pembungkus Worker untuk pencarian AI (jeda minimum, ditahan saat dijeda, batal, galat).
+5. Komponen kartu di area main, dan posisi pointer dari `GameCanvas`.
+6. Tes Playwright WebKit; bintang favorit minimal 44 px.
 
 ## 7. Keputusan lanjutan (diterima 2026-11-29)
 
