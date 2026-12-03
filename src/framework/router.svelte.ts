@@ -31,3 +31,9 @@ function goUp(parent: Route['name'], href: string): void {
 
 export const goHome = () => goUp('home', '#/');
 export const goSettings = () => goUp('settings', '#/settings');
+
+/** Switch between sibling screens without adding to the history, so Back leaves them all. */
+export function replaceRoute(hash: string): void {
+  history.replaceState(history.state, '', hash);
+  route = parseRoute(hash);
+}

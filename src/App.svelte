@@ -6,13 +6,22 @@
   import { storageNotice } from './framework/services.svelte';
   import Button from './framework/ui/Button.svelte';
   import Toasts from './framework/ui/Toasts.svelte';
+  import Achievements from './screens/Achievements.svelte';
   import Controls from './screens/Controls.svelte';
+  import HighScores from './screens/HighScores.svelte';
   import Home from './screens/Home.svelte';
   import Settings from './screens/Settings.svelte';
+  import Stats from './screens/Stats.svelte';
 
   const route = $derived(router.route);
   const entry = $derived(route.name === 'app' ? registry.find(route.id) : undefined);
-  const names = { settings: 'Settings', controls: 'Controls' } as Record<string, string>;
+  const names: Record<string, string> = {
+    settings: 'Settings',
+    controls: 'Controls',
+    scores: 'High scores',
+    achievements: 'Achievements',
+    stats: 'Stats',
+  };
   const title = $derived(
     [entry?.manifest.name ?? names[route.name], 'Arcade'].filter(Boolean).join(' - '),
   );
@@ -50,6 +59,12 @@
     <Settings />
   {:else if route.name === 'controls'}
     <Controls />
+  {:else if route.name === 'scores'}
+    <HighScores />
+  {:else if route.name === 'achievements'}
+    <Achievements />
+  {:else if route.name === 'stats'}
+    <Stats />
   {:else if entry}
     {#key entry}
       <AppHost {entry} />

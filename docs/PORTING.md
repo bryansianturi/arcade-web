@@ -51,7 +51,7 @@ Sumber: `/Users/bryansianturi/code/arcade-app`, branch `redesign`, **commit `f4e
 | `app_host.py` | `AppHost.svelte` | Jeda, restart, statistik, crash |
 | `scene_manager.py` | Router hash (`#/`, `#/app/<id>`, `#/settings`) | Tombol Back browser bekerja; tidak butuh konfigurasi server di Pages |
 | `services.py` | Modul/`context` Svelte | |
-| `storage.py` | `storage.ts` | JSON di `localStorage`; cadangan memori; data rusak dianggap kosong. Dokumen: `scores`, `settings`, `apps/<id>`, `achievements`, `stats`, `favorites`, `input`, `replays/<id>` |
+| `storage.py` | `storage.ts` | JSON di `localStorage`; cadangan memori; data rusak dianggap kosong. Dokumen: `scores`, `settings`, `apps/<id>`, `achievements`, `stats`, `favorites`, `input`, `replays/<id>`, `daily/<id>` |
 | `settings.py` | `settings.ts` | Validasi per field tetap |
 | `achievements.py` | `achievements.ts` | Id tak dikenal diabaikan dengan peringatan |
 | `stats.py` | `stats.ts` | `format_duration`, `format_ago` ikut |
@@ -172,11 +172,12 @@ dan README; hanya calculator, chess, dan snake yang dibaca penuh. Kolom baris = 
 4. Sisa app: M, lalu S, lalu B.
 5. Layar sisanya, smoke test semua app, publikasi Pages.
 
-Status 2026-11-30: tahap 1 sampai 4 selesai. **Calculator, Chess, dan Snake** sudah diport
-(Chess: perft sama dengan tes lama, mesin di Web Worker). Sudoku, Star Siege, dan World Clock
-masih `unfinished`.
-Belum: sampul 35 app lain, badge skor di kartrid, statistik (waktu main), daily, layar High
-Scores/Achievements/Stats, reset high scores, dan animasi sampul membesar (View Transitions).
+Status 2026-12-01: tahap 1 sampai 5 selesai. Calculator, Chess, dan Snake sudah diport. Layanan
+framework lengkap: skor, achievement, toast, statistik, waktu main, daily, replay, favorit, dan
+"recently played", dengan layar High scores, Achievements, dan Stats (dibuka lewat "Records") serta
+reset high scores. Sudoku, Star Siege, dan World Clock masih `unfinished`.
+Belum: sampul 35 app lain, badge skor di kartrid, dan animasi sampul membesar (View Transitions).
+Daily belum dipakai app mana pun sampai Sudoku diport.
 
 Diperbaiki sebelum melanjutkan ke app lain (temuan tahap 4):
 

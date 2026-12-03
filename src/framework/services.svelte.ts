@@ -1,13 +1,14 @@
 /** The shared, app-wide state: storage, settings, input bindings and records. */
 import { MediaQuery } from 'svelte/reactivity';
 import { achievementsDoc, unlock } from './achievements';
+import { createDaily, dailyDoc } from './daily';
 import { favoritesDoc, toggleFavorite } from './favorites';
 import { InputMap, bindingsDoc } from './input';
 import type { Manifest } from './manifest';
 import { offerReplay, replaysDoc, type Replay } from './replay';
 import { DEFAULT_VARIANT, localDate, recordScore, scoresDoc } from './scores';
 import { applySettings, settingsDoc, type Settings } from './settings';
-import { startSession, statsDoc } from './stats';
+import { addTime, endSession, startSession, statsDoc } from './stats';
 import { Store, type Problem } from './storage';
 import { showToast } from './toasts.svelte';
 
@@ -99,4 +100,33 @@ export function keepReplay(manifest: Manifest, replay: Replay): void {
   const order = manifest.scores?.order ?? 'higher';
   const next = offerReplay(store.read(name, replaysDoc), replay, order);
   if (next) store.write(name, replaysDoc, next);
+}
+
+export const readScores = () => store.read('scores', scoresDoc);
+export const readAchievements = () => store.read('achievements', achievementsDoc);
+
+export function addPlayTime(id: string, seconds: number): void {
+  store.write('stats', statsDoc, addTime(readStats(), id, seconds));
+}
+
+export function endPlay(id: string): void {
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a value, never stored
+  store.write('stats', statsDoc, endSession(readStats(), id, new Date()));
+}
+
+export const dailyFor = (app: string) =>
+  createDaily(app, {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a value, never stored
+    today: () => localDate(new Date()),
+    read: () => store.read(`daily/${app}`, dailyDoc),
+    write: (results) => store.write(`daily/${app}`, dailyDoc, results),
+  });
+
+/** Delete every high score, and the best-run replays that show those scores. */
+export function clearScores(apps: readonly string[]): void {
+  store.write('scores', scoresDoc, {});
+  for (const app of apps) {
+    const name = `replays/${app}`;
+    if (Object.keys(store.read(name, replaysDoc)).length) store.write(name, replaysDoc, {});
+  }
 }

@@ -6,13 +6,17 @@
   import { setActionHandler } from './controls';
   import { clickFocused, moveFocus } from './focus';
   import type { ActionEvent } from './input';
+  import { createPlayTimer } from './stats';
   import type { AppEntry } from './registry';
   import { goHome } from './router.svelte';
   import NotReady from './NotReady.svelte';
   import {
+    addPlayTime,
     bestReplay,
     bestScore,
+    dailyFor,
     display,
+    endPlay,
     input,
     keepReplay,
     recordPlay,
@@ -29,6 +33,16 @@
   let paused = $state(false);
   let crash = $state<string>();
   let instance = $state(0);
+  let visible = $state(!document.hidden);
+  /** A play session was started, so there is one to end. */
+  let started = false;
+
+  // Play time counts while the app runs: not paused, crashed or in a hidden tab.
+  const timer = createPlayTimer(
+    () => performance.now(),
+    (seconds) => addPlayTime(entry.manifest.id, seconds),
+  );
+  $effect(() => timer.setActive(App !== undefined && !paused && crash === undefined && visible));
 
   // One context per mounted instance, so a restart starts with no old handlers.
   const mounted = $derived.by(() => {
@@ -59,6 +73,9 @@
       unlock: (id) => unlockAchievement(entry.manifest, id),
       bestReplay: (variant) => bestReplay(entry.manifest.id, variant),
       offerReplay: (replay) => keepReplay(entry.manifest, replay),
+      get daily() {
+        return dailyFor(entry.manifest.id);
+      },
       load: (doc) => store.read(key(), doc),
       save: (doc, data) => store.write(key(), doc, data),
     };
@@ -142,11 +159,17 @@
     entry.load?.().then((component) => {
       App = component;
       recordPlay(entry.manifest.id);
+      started = true;
       if (document.hidden) autoPause();
     }, fail);
+    const ticking = setInterval(timer.tick, 1000);
+    const { id } = entry.manifest; // read now: the prop has moved on by cleanup time
     return () => {
       release();
       input.releaseAll();
+      clearInterval(ticking);
+      timer.setActive(false);
+      if (started) endPlay(id);
     };
   });
 </script>
@@ -154,12 +177,22 @@
 <!-- Errors in the app's handlers and loops end up here; boundary catches the rest. -->
 <svelte:window
   onblur={autoPause}
+  onpagehide={() => {
+    visible = false;
+    timer.setActive(false);
+  }}
+  onpageshow={() => (visible = !document.hidden)}
   onerror={(event) => {
     if (event instanceof ErrorEvent && event.error) fail(event.error);
   }}
   onunhandledrejection={(event) => fail(event.reason)}
 />
-<svelte:document onvisibilitychange={() => document.hidden && autoPause()} />
+<svelte:document
+  onvisibilitychange={() => {
+    visible = !document.hidden;
+    if (document.hidden) autoPause();
+  }}
+/>
 
 <header class="keys">
   <Button variant="ghost" onclick={goHome}>Back</Button>

@@ -140,6 +140,27 @@ button.key.key:active {
   translate: 0 3px;
 }
 
+/* Progress bars: the browser's own track turns black beside amber in the light theme. */
+progress {
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--slot);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--slot);
+}
+
+progress::-webkit-progress-value {
+  background: var(--primary);
+}
+
+progress::-moz-progress-bar {
+  background: var(--primary);
+}
+
 /* Motion off: by the setting, or because the system asks for less. */
 :root[data-motion='off'] *,
 :root[data-motion='off'] *::before {

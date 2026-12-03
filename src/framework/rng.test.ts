@@ -15,3 +15,11 @@ test('randomInt covers 0 to n - 1', () => {
   const seen = new Set(Array.from({ length: 200 }, () => randomInt(rng, 5)));
   expect([...seen].sort()).toEqual([0, 1, 2, 3, 4]);
 });
+
+// Stored replays and daily puzzles depend on these exact numbers.
+test('the generator never changes', () => {
+  const rng = createRng(12345);
+  expect([rng(), rng(), rng()]).toEqual([
+    0.9797282677609473, 0.3067522644996643, 0.484205421525985,
+  ]);
+});

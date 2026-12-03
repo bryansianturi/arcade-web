@@ -81,7 +81,12 @@ Mulai dari salinan `src/apps/_template/`.
 
 - `const app = useApp()` saat komponen dibuat: `paused`, `pause`, `exit`, `onAction`, `onRestart`,
   `held`, `keyLabel`, `dark`, `motion`, `submitScore`, `bestScore`, `unlock`, `bestReplay`,
-  `offerReplay`, `load`, `save`.
+  `offerReplay`, `daily`, `load`, `save`.
+- Skor, achievement, statistik, dan waktu main tampil sendiri di layar Records; app cukup
+  memanggil layanan di atas. Statistik dicatat oleh host, tanpa kode di app.
+- Replay hanya benar bila semua acak berasal dari satu seed dan simulasi maju per langkah tetap.
+  Setiap game ber-replay punya tes rekaman acuan (lihat `apps/snake/replay.test.ts`); bila aturan
+  atau PRNG berubah, replay lama harus dibuang lewat `replaysDoc.version`.
 - Alur game (layar mulai, jeda, selesai, replay) ada di `session.ts` tanpa DOM, yang menerima
   layanan sebagai argumen; contohnya `apps/snake/`.
 - Sentuh: `TouchPad`, dan `swipe` untuk game yang diarahkan di area main.

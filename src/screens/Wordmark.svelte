@@ -36,4 +36,11 @@
     width: auto;
     height: 32px;
   }
+
+  /* Room for the header's keys beside it on a phone. */
+  @media (max-width: 480px) {
+    svg {
+      height: 20px;
+    }
+  }
 </style>

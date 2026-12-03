@@ -41,7 +41,6 @@
     grid-column: 1 / -1;
     width: 100%;
     height: 4px;
-    accent-color: var(--primary);
   }
 
   kbd {

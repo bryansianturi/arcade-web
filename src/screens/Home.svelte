@@ -137,6 +137,7 @@
           { keys: [input.label('pause')], label: 'Clear search' },
         ]}
       />
+      <Button href="#/scores" variant="ghost" data-nav>Records</Button>
       <Button href="#/settings" variant="ghost" data-nav>Settings</Button>
     </nav>
   </header>
@@ -220,6 +221,7 @@
 
   header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-md);
@@ -229,6 +231,16 @@
   nav {
     display: flex;
     gap: var(--space-sm);
+  }
+
+  @media (max-width: 480px) {
+    header {
+      gap: var(--space-sm);
+    }
+
+    nav :global(.button) {
+      padding-inline: var(--space-sm);
+    }
   }
 
   .toolbar {

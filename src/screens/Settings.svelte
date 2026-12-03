@@ -1,6 +1,13 @@
 <script lang="ts">
+  import { registry } from '../framework/apps';
   import { goHome } from '../framework/router.svelte';
-  import { settings, store, storageNotice, updateSettings } from '../framework/services.svelte';
+  import {
+    clearScores,
+    settings,
+    store,
+    storageNotice,
+    updateSettings,
+  } from '../framework/services.svelte';
   import Button from '../framework/ui/Button.svelte';
   import Segmented from '../framework/ui/Segmented.svelte';
   import Toggle from '../framework/ui/Toggle.svelte';
@@ -11,6 +18,17 @@
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
   ] as const;
+
+  /** Deleting scores takes two presses. */
+  let reset = $state<'idle' | 'confirm' | 'done'>('idle');
+
+  function resetScores() {
+    if (reset === 'idle') reset = 'confirm';
+    else {
+      clearScores(registry.listed.map((entry) => entry.manifest.id));
+      reset = 'done';
+    }
+  }
 
   // Re-read when a problem is reported while this screen is open.
   const saved = $derived((void storageNotice.problem, store.persistent));
@@ -37,6 +55,19 @@
       <p>Rebind keys. Gamepads work automatically.</p>
     </div>
     <Button href="#/controls">Customize</Button>
+  </div>
+  <div class="row">
+    <div>
+      <strong>High scores</strong>
+      <p>Permanently delete every saved score and best run</p>
+    </div>
+    <Button variant="danger" disabled={reset === 'done'} onclick={resetScores}>
+      {reset === 'idle'
+        ? 'Reset high scores'
+        : reset === 'confirm'
+          ? 'Click again to confirm'
+          : 'Scores cleared'}
+    </Button>
   </div>
   <p>{saved ? 'Saved in this browser' : 'Not saved: this browser is blocking site storage'}</p>
 </div>

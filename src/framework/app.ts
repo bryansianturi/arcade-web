@@ -1,5 +1,6 @@
 /** The contract between the framework and an app. */
 import { createContext, type Component } from 'svelte';
+import type { Daily } from './daily';
 import type { Action, ActionEvent } from './input';
 import type { Manifest } from './manifest';
 import type { Replay } from './replay';
@@ -35,6 +36,8 @@ export interface AppContext {
   bestReplay(variant?: string): Replay | undefined;
   /** Keep this run if it beats the stored one for its variant. */
   offerReplay(replay: Replay): void;
+  /** Today's date-seeded challenge and its results. */
+  readonly daily: Daily;
   /** This app's own saved data. Save when it changes: a tab can close at any time. */
   load<T>(doc: Doc<T>): T;
   save<T>(doc: Doc<T>, data: T): void;

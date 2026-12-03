@@ -1,4 +1,4 @@
-/** When each app was last played. Saved play time arrives with the Stats screen. */
+/** Usage per app: sessions, play time (not while paused or hidden) and last played. */
 import { isRecord, type Doc } from './storage';
 
 export interface AppStats {
@@ -27,10 +27,83 @@ export const statsDoc: Doc<Stats> = {
   },
 };
 
-export function startSession(stats: Stats, id: string, now: Date): Stats {
+const update = (stats: Stats, id: string, change: (old: AppStats) => Partial<AppStats>) => {
   const old = stats[id] ?? { seconds: 0, sessions: 0, lastPlayed: '' };
-  const entry = { ...old, sessions: old.sessions + 1, lastPlayed: now.toISOString() };
-  return { ...stats, [id]: entry };
+  return { ...stats, [id]: { ...old, ...change(old) } };
+};
+
+export function startSession(stats: Stats, id: string, now: Date): Stats {
+  return update(stats, id, (old) => ({
+    sessions: old.sessions + 1,
+    lastPlayed: now.toISOString(),
+  }));
+}
+
+export function addTime(stats: Stats, id: string, seconds: number): Stats {
+  if (seconds <= 0) return stats;
+  return update(stats, id, (old) => ({ seconds: old.seconds + seconds }));
+}
+
+export function endSession(stats: Stats, id: string, now: Date): Stats {
+  return stats[id] ? update(stats, id, () => ({ lastPlayed: now.toISOString() })) : stats;
+}
+
+export function totals(stats: Stats): { seconds: number; sessions: number } {
+  return Object.values(stats).reduce(
+    (sum, s) => ({ seconds: sum.seconds + s.seconds, sessions: sum.sessions + s.sessions }),
+    { seconds: 0, sessions: 0 },
+  );
+}
+
+/** The app with the most play time (ties: most sessions). */
+export function mostPlayed(stats: Stats, known?: ReadonlySet<string>): string | undefined {
+  return Object.entries(stats)
+    .filter(([id, s]) => s.sessions && (!known || known.has(id)))
+    .sort(([, a], [, b]) => b.seconds - a.seconds || b.sessions - a.sessions)[0]?.[0];
+}
+
+/** 42 → "42s", 754 → "12m", 5400 → "1h 30m". */
+export function formatDuration(seconds: number): string {
+  const total = Math.floor(seconds);
+  if (total < 60) return `${total}s`;
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  return hours ? `${hours}h ${String(minutes).padStart(2, '0')}m` : `${minutes}m`;
+}
+
+/** Play time is saved this often, so a closed tab loses little. */
+export const SAVE_EVERY = 30;
+/** A longer gap between ticks means the computer slept; only this much counts. */
+const MAX_GAP = 5;
+
+/** Measures time while active. Call `tick` about once a second. */
+export function createPlayTimer(now: () => number, add: (seconds: number) => void) {
+  let since: number | undefined;
+  let pending = 0;
+  const settle = () => {
+    if (since === undefined) return;
+    const at = now();
+    pending += Math.min((at - since) / 1000, MAX_GAP);
+    since = at;
+  };
+  const save = () => {
+    if (pending > 0) add(pending);
+    pending = 0;
+  };
+  return {
+    tick() {
+      settle();
+      if (pending >= SAVE_EVERY) save();
+    },
+    setActive(active: boolean) {
+      settle();
+      if (active) since ??= now();
+      else {
+        since = undefined;
+        save();
+      }
+    },
+  };
 }
 
 /** App ids by last played, newest first. */
